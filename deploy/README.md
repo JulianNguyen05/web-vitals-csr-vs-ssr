@@ -133,6 +133,23 @@ Sau đó chạy lại `pnpm test` từ máy bạn trước khi đo.
 
 **Bản dùng cho khảo sát** (ẩn nhãn CSR/SSR): sửa `SHOW_ARCH_LABEL=0` trong `/etc/tqmart/deploy.env`, rồi chạy `deploy.sh --no-pull`.
 
+**Khảo sát 200 người dùng bằng mã QR** (Công việc 3.2). Mỗi phiếu in hai mã QR dạng `https://a.tqmart-lab.com/?ks=007`. Khi trang mở bằng đường dẫn có `?ks=`, hai bản gửi số đo ẩn danh (LCP, FCP, CLS, INP, TTFB, loại thiết bị, chất lượng mạng nếu trình duyệt cho biết) về `/ks/collect`. Nginx chuyển tới `survey-collector.cjs` (pm2 `tqmart-survey`, 127.0.0.1:3099), và mỗi lần gửi được ghi một dòng vào `~/tqmart-survey/survey.jsonl` của user deploy, kèm `DATASET` đang chạy. Không có `?ks=` thì trang không gửi gì, nên phép đo bằng công cụ không bị ảnh hưởng.
+
+Bật lần đầu (sau khi đã push code lên `main`):
+
+```
+# su - deploy -c "bash /srv/tqmart/deploy/deploy.sh"      # kéo code mới, build lại, pm2 chạy thêm tqmart-survey
+# bash /srv/tqmart/deploy/install-nginx.sh                 # thêm location /ks/collect cho cả 2 bản
+# su - deploy -c "pm2 status"                              # thấy tqmart-ssr và tqmart-survey đều online
+```
+
+Mỗi đợt khảo sát dùng một ngưỡng: sửa `DATASET` (20, 500 hoặc 2000) và `SHOW_ARCH_LABEL=0`, rồi chạy `deploy.sh --no-pull`. Lấy dữ liệu về máy:
+
+```
+PS> scp -P 24700 deploy@202.92.4.114:tqmart-survey/survey.jsonl scripts/measurement/results/survey/
+PS> node scripts/measurement/survey-export.mjs scripts/measurement/results/survey/survey.jsonl
+```
+
 **Xem log và trạng thái:**
 
 ```bash

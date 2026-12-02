@@ -15,5 +15,15 @@ module.exports = {
       max_memory_restart: "1500M",
       time: true,
     },
+    {
+      // Nhận số đo ẩn danh của khảo sát người dùng (chỉ khi mở từ mã QR trên phiếu). Xem survey-collector.cjs.
+      name: "tqmart-survey",
+      cwd: __dirname,
+      script: "survey-collector.cjs",
+      exec_mode: "fork",
+      instances: 1,
+      max_memory_restart: "200M",
+      time: true,
+    },
   ],
 };
